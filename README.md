@@ -2,7 +2,7 @@
 
   <img src=".github/assets/readme-banner-machine-bay.jpg" alt="Neon Machine Bay — Kapil Budlakoti AI Lab" width="100%" />
 
-  <img src=".github/assets/hanging-bots.svg" alt="Hanging AI bots and spinning gears" width="100%" />
+  <img src=".github/assets/hanging-bots-strip.jpg" alt="Hanging AI bots and spinning gears" width="100%" />
 
   <br/>
 
@@ -53,20 +53,27 @@ From HRMS platforms to runtime debugging agents, resume intelligence, crop-healt
 ## ⚙️ Engine Room
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=python,fastapi,react,nextjs,ts,nodejs,postgres,mongodb,tailwind,docker,git,linux" alt="Skill icons" />
+  <img src="https://skillicons.dev/icons?i=python,fastapi,flask,nodejs,express,ts,js,react,nextjs,vite" alt="Backend Frontend" />
+  <br/><br/>
+  <img src="https://skillicons.dev/icons?i=html,css,tailwind,threejs,postgres,mongodb,redis,sqlite,docker,linux" alt="Web Data Infra" />
+  <br/><br/>
+  <img src="https://skillicons.dev/icons?i=git,github,vscode,postman,md,bash,vercel,aws" alt="Tools Cloud" />
 </p>
 
-<details>
-<summary><b>Full inventory</b></summary>
-
-<br/>
-
-**Backend:** Python · FastAPI · Flask · Node.js · Express · REST · JWT · Celery  
-**Frontend:** React · Next.js · Vite · TypeScript · Tailwind · Three.js  
-**AI / ML:** OpenAI · Gemini · Groq · LangChain · Whisper · YOLOv8 · RAG · Vectors  
-**Data:** PostgreSQL · SQLite · Redis · Pinecone · SQLAlchemy  
-
-</details>
+<p align="center">
+  <img src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white" alt="OpenAI" />
+  <img src="https://img.shields.io/badge/Google%20Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini" />
+  <img src="https://img.shields.io/badge/Groq-F55036?style=for-the-badge&logoColor=white" alt="Groq" />
+  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logoColor=white" alt="LangChain" />
+  <img src="https://img.shields.io/badge/Whisper-00A67E?style=for-the-badge&logo=openai&logoColor=white" alt="Whisper" />
+  <img src="https://img.shields.io/badge/YOLOv8-111827?style=for-the-badge&logoColor=white" alt="YOLOv8" />
+  <img src="https://img.shields.io/badge/Pinecone-000000?style=for-the-badge&logoColor=white" alt="Pinecone" />
+  <img src="https://img.shields.io/badge/Celery-37814A?style=for-the-badge&logo=celery&logoColor=white" alt="Celery" />
+  <img src="https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT" />
+  <img src="https://img.shields.io/badge/REST%20APIs-FF6C37?style=for-the-badge&logo=fastapi&logoColor=white" alt="REST" />
+  <img src="https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=python&logoColor=white" alt="SQLAlchemy" />
+  <img src="https://img.shields.io/badge/Pydantic-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic" />
+</p>
 
 ---
 
@@ -74,11 +81,15 @@ From HRMS platforms to runtime debugging agents, resume intelligence, crop-healt
 
 <div align="center">
 
-  <img src="https://github-readme-stats.vercel.app/api?username=kapilcyber&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=C7A9FF&icon_color=E0D4FF&text_color=F3EEF8&cache_seconds=86400" alt="GitHub stats" height="180" />
+  <a href="https://github.com/kapilcyber">
+    <img src="https://github-readme-stats.vercel.app/api?username=kapilcyber&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=C7A9FF&icon_color=E0D4FF&text_color=F3EEF8&cache_seconds=86400" height="180" alt="GitHub stats" />
+  </a>
 
   <br/><br/>
 
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=kapilcyber&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=C7A9FF&text_color=F3EEF8&cache_seconds=86400" alt="Top languages" height="180" />
+  <a href="https://github.com/kapilcyber">
+    <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=kapilcyber&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=C7A9FF&text_color=F3EEF8&cache_seconds=86400" height="180" alt="Top languages" />
+  </a>
 
   <br/><br/>
 
@@ -86,7 +97,7 @@ From HRMS platforms to runtime debugging agents, resume intelligence, crop-healt
 
   <br/><br/>
 
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=kapilcyber&bg_color=0d1117&color=c7a9ff&line=e0d4ff&point=f9a8d4&area=true&hide_border=true" alt="Activity graph" width="100%" />
+  <img src="https://github-profile-trophy.vercel.app/?username=kapilcyber&theme=onedark&no-frame=true&no-bg=true&column=4&margin-w=12&margin-h=8" alt="Trophies" />
 
 </div>
 
@@ -94,13 +105,18 @@ From HRMS platforms to runtime debugging agents, resume intelligence, crop-healt
 
 ## 🔮 Currently Fabricating
 
-```text
-[AI-BAY]// status=ONLINE
- → Autonomous agents & developer tooling
- → Enterprise HRMS / ERP architectures
- → Multimodal apps (vision + LLMs)
- → Clean DX · fast APIs · thoughtful UI
-```
+<div align="center">
+
+  <img src="https://img.shields.io/badge/%5BAI--BAY%5D-status%3DONLINE-0D1117?style=for-the-badge&labelColor=C7A9FF&color=0D1117" alt="AI Bay Online" />
+
+  <br/><br/>
+
+  <img src="https://img.shields.io/badge/Agents-Developer%20Tooling-7C3AED?style=for-the-badge" alt="Agents" />
+  <img src="https://img.shields.io/badge/Enterprise-HRMS%20%2F%20ERP-2563EB?style=for-the-badge" alt="HRMS" />
+  <img src="https://img.shields.io/badge/Multimodal-Vision%20%2B%20LLMs-DB2777?style=for-the-badge" alt="Multimodal" />
+  <img src="https://img.shields.io/badge/DX-Fast%20APIs%20%2B%20UI-059669?style=for-the-badge" alt="DX" />
+
+</div>
 
 ---
 
@@ -108,11 +124,12 @@ From HRMS platforms to runtime debugging agents, resume intelligence, crop-healt
 
 <div align="center">
 
-  **Email:** [kapilbudlakoti3@gmail.com](mailto:kapilbudlakoti3@gmail.com)  
-  **GitHub:** [@kapilcyber](https://github.com/kapilcyber)
+  <img src=".github/assets/uplink-panel.jpg" alt="Uplink Ready" width="100%" />
 
-  <br/>
+  <br/><br/>
 
+  <a href="mailto:kapilbudlakoti3@gmail.com"><img src="https://img.shields.io/badge/Email-kapilbudlakoti3%40gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
+  <a href="https://github.com/kapilcyber"><img src="https://img.shields.io/badge/GitHub-@kapilcyber-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
   <img src="https://komarev.com/ghpvc/?username=kapilcyber&style=for-the-badge&color=c7a9ff" alt="Profile views" />
 
   <br/><br/>

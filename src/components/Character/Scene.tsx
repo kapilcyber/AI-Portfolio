@@ -29,13 +29,14 @@ const Scene = () => {
 
       const renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: window.devicePixelRatio < 2,
+        antialias: false,
         powerPreference: "high-performance",
       });
       renderer.setSize(container.width, container.height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
+      renderer.shadowMap.enabled = false;
       canvasDiv.current.appendChild(renderer.domElement);
 
       const camera = new THREE.PerspectiveCamera(14.5, aspect, 0.1, 1000);
@@ -68,7 +69,7 @@ const Scene = () => {
             setTimeout(() => {
               light.turnOnLights();
               animations.startIntro();
-            }, 2500);
+            }, 600);
           });
           window.addEventListener("resize", () =>
             handleResize(renderer, camera, canvasDiv, character)
@@ -107,8 +108,15 @@ const Scene = () => {
         landingDiv.addEventListener("touchstart", onTouchStart);
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
-      const animate = () => {
-        requestAnimationFrame(animate);
+      let rafId = 0;
+      let isVisible = true;
+
+      function animate() {
+        if (!isVisible) {
+          rafId = 0;
+          return;
+        }
+        rafId = requestAnimationFrame(animate);
         if (headBone) {
           handleHeadRotation(
             headBone,
@@ -125,9 +133,20 @@ const Scene = () => {
           mixer.update(delta);
         }
         renderer.render(scene, camera);
-      };
+      }
+
+      const visibilityObserver = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible && !rafId) animate();
+        },
+        { threshold: 0.05 }
+      );
+      if (canvasDiv.current) visibilityObserver.observe(canvasDiv.current);
       animate();
       return () => {
+        cancelAnimationFrame(rafId);
+        visibilityObserver.disconnect();
         clearTimeout(debounce);
         scene.clear();
         renderer.dispose();

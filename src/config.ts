@@ -106,7 +106,7 @@ export const config = {
             title: "HRMS & ERP Platform",
             category: "Enterprise / Full Stack",
             technologies: "Python, FastAPI, PostgreSQL, React, Next.js, REST APIs",
-            image: "/images/project-1.webp",
+            image: "/images/hrms-erp.jpg",
             description: "Centralized enterprise platform for employee lifecycle, HR operations, recruitment, attendance, leave, payroll, and organizational workflows on a scalable architecture."
         },
         {
@@ -114,7 +114,7 @@ export const config = {
             title: "EYRA – Runtime Debugging Agent",
             category: "AI / Developer Tools",
             technologies: "Python, FastAPI, React, Vite, TypeScript, Tailwind CSS, Groq API, SQLite, Express.js",
-            image: "/images/project-2.webp",
+            image: "/images/eyra-debug.jpg",
             description: "AI-powered developer tool that analyzes runtime errors, suggests root causes and code fixes, generates tests, and surfaces complexity and performance insights."
         },
         {
@@ -122,7 +122,7 @@ export const config = {
             title: "TechBank.ai – Resume Intelligence",
             category: "AI / Recruitment",
             technologies: "Python, FastAPI, PostgreSQL, OpenAI API, SQLAlchemy, Pydantic, JWT, Celery",
-            image: "/images/project-3.webp",
+            image: "/images/techbank-ai.jpg",
             description: "AI recruitment platform that parses resumes, analyzes job descriptions, matches skills, scores compatibility, and helps recruiters evaluate candidates faster."
         },
         {
@@ -130,7 +130,7 @@ export const config = {
             title: "Crops-health-ai – Khet Doctor",
             category: "AI / AgriTech",
             technologies: "React, Vite, TypeScript, Tailwind CSS, Node.js, Express.js, Google Gemini API",
-            image: "/images/project-4.webp",
+            image: "/images/khet-doctor.jpg",
             description: "AI agricultural assistant that identifies crop and plant health issues from images, assesses severity, and recommends practical crop-care actions."
         },
         {
@@ -138,7 +138,7 @@ export const config = {
             title: "Campus Safety Platform",
             category: "AI / Computer Vision",
             technologies: "Python, FastAPI, PostgreSQL, Redis, React, TypeScript, YOLOv8, DeepFace, MediaPipe",
-            image: "/images/project-5.webp",
+            image: "/images/campus-safety.jpg",
             description: "AI-assisted campus monitoring for attendance, visitor management, restricted-zone detection, incident alerts, and intelligent surveillance workflows."
         },
         {
@@ -146,7 +146,7 @@ export const config = {
             title: "Medical AI Chatbot / RAG",
             category: "AI / NLP",
             technologies: "Python, LangChain, Flask, OpenAI API, Pinecone, Vector Database",
-            image: "/images/drishti.png",
+            image: "/images/medical-rag.jpg",
             description: "Medical information chatbot that processes uploaded documents, retrieves relevant context, and generates answers using retrieval-augmented generation."
         },
         {
@@ -154,7 +154,7 @@ export const config = {
             title: "KCAVIATION – Aviation Intelligence",
             category: "AI / Aviation",
             technologies: "Next.js, FastAPI, Python, Whisper, GPT-4o, CSS Modules, Three.js, React Three Fiber",
-            image: "/images/phoenix.png",
+            image: "/images/kcaviation.jpg",
             description: "AI aviation platform that processes audio and text, classifies information, generates summaries, and extracts insights for analysis and decision support."
         },
         {
@@ -162,17 +162,16 @@ export const config = {
             title: "MusicVibesHub",
             category: "Frontend / Music",
             technologies: "HTML5, CSS3, JavaScript",
-            image: "/images/gamekroy.png",
+            image: "/images/musicvibeshub.jpg",
             description: "Frontend music streaming website concept with a clean interface for exploring music, browsing playlists, and navigating a listening-focused experience."
         }
     ],
     contact: {
         email: "kapilbudlakoti3@gmail.com",
         github: "https://github.com/kapilcyber",
-        linkedin: "https://linkedin.com",
-        twitter: "https://x.com/red_1_ul",
-        facebook: "https://www.facebook.com",
-        instagram: "https://www.instagram.com/"
+        linkedin: "https://www.linkedin.com/in/kapil-budlakoti-49749b230",
+        instagram: "https://www.instagram.com/kapilll_budlakoti",
+        resume: "/resume/Kapil_Budlakoti.pdf"
     },
     skills: {
         develop: {

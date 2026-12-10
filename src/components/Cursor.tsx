@@ -22,7 +22,7 @@ const Cursor = () => {
 
     const spawnSpark = (x: number, y: number, force = false) => {
       const now = performance.now();
-      if (!force && now - lastSpawn < 22) return;
+      if (!force && now - lastSpawn < 40) return;
       lastSpawn = now;
 
       const dist = Math.hypot(x - prevPos.x, y - prevPos.y);

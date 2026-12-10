@@ -1,15 +1,18 @@
-import { defineConfig, loadEnv, Plugin } from "vite";
+import type { IncomingMessage } from "node:http";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { buildSystemPrompt } from "./api/kapilKnowledge.js";
 
-function readJsonBody(req: import("http").IncomingMessage): Promise<any> {
+function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    req.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+    req.on("data", (chunk: Buffer | string) => {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    });
     req.on("end", () => {
       try {
         const raw = Buffer.concat(chunks).toString("utf8");
-        resolve(raw ? JSON.parse(raw) : {});
+        resolve(raw ? (JSON.parse(raw) as Record<string, unknown>) : {});
       } catch (err) {
         reject(err);
       }
@@ -61,16 +64,23 @@ function localChatApi(env: Record<string, string>): Plugin {
           const rawMessages = Array.isArray(body.messages) ? body.messages : [];
           const conversation = rawMessages
             .filter(
-              (m: any) =>
-                m &&
-                (m.role === "user" || m.role === "assistant") &&
-                typeof m.content === "string" &&
-                m.content.trim()
+              (m: unknown) => {
+                if (!m || typeof m !== "object") return false;
+                const msg = m as { role?: unknown; content?: unknown };
+                return (
+                  (msg.role === "user" || msg.role === "assistant") &&
+                  typeof msg.content === "string" &&
+                  msg.content.trim().length > 0
+                );
+              }
             )
-            .map((m: any) => ({
-              role: m.role,
-              content: m.content.trim(),
-            }))
+            .map((m: unknown) => {
+              const msg = m as { role: "user" | "assistant"; content: string };
+              return {
+                role: msg.role,
+                content: msg.content.trim(),
+              };
+            })
             .slice(-24);
 
           if (conversation.length === 0) {
@@ -88,7 +98,7 @@ function localChatApi(env: Record<string, string>): Plugin {
                 Authorization: `Bearer ${apiKey}`,
                 "Content-Type": "application/json",
               },
-                  body: JSON.stringify({
+              body: JSON.stringify({
                 model: env.GROQ_MODEL || "openai/gpt-oss-20b",
                 temperature: 0.4,
                 max_tokens: 700,
@@ -104,14 +114,16 @@ function localChatApi(env: Record<string, string>): Plugin {
           res.statusCode = groqRes.status;
           res.setHeader("Content-Type", "application/json");
           res.end(JSON.stringify(data));
-        } catch (error: any) {
+        } catch (error: unknown) {
+          const message =
+            error instanceof Error ? error.message : "Unknown error";
           console.error("Local chat API error:", error);
           res.statusCode = 500;
           res.setHeader("Content-Type", "application/json");
           res.end(
             JSON.stringify({
               error: "Internal Server Error",
-              details: error?.message || "Unknown error",
+              details: message,
             })
           );
         }

@@ -35,29 +35,88 @@ interface ChatMessage {
   content: string;
 }
 
-// API key is now handled server-side in api/chat.js
+// Brain + Groq key live server-side (api/chat + api/kapilKnowledge)
 
-const SYSTEM_PROMPT = `You are Kapil Budlakoti (GitHub: @kapilcyber), a passionate AI & Full-Stack Developer. You are NOT an AI assistant - you ARE Kapil himself chatting with visitors on your portfolio website.
+type ChatPart =
+  | { type: "text"; value: string }
+  | { type: "link"; href: string; label: string };
 
-About you (Kapil Budlakoti):
-- Full name: Kapil Budlakoti
-- GitHub: https://github.com/kapilcyber
-- Email: kapilbudlakoti3@gmail.com
-- Location: Delhi, India
-- Profession: AI Developer & Full-Stack Engineer
-- Specialties: AI/ML, Python, React, TypeScript, Node.js, Three.js
-- Personality: Friendly, helpful, passionate about technology
-- Contact: kapilbudlakoti3@gmail.com or via the portfolio website
+function linkHrefForMatch(raw: string): string {
+  const value = raw.trim();
+  if (/^mailto:/i.test(value) || /^https?:\/\//i.test(value)) return value;
+  if (/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(value)) return `mailto:${value}`;
+  if (/instagram\.com/i.test(value)) {
+    return value.startsWith("http") ? value : `https://${value.replace(/^\/\//, "")}`;
+  }
+  if (/linkedin\.com/i.test(value) || /github\.com/i.test(value)) {
+    return value.startsWith("http") ? value : `https://${value.replace(/^\/\//, "")}`;
+  }
+  return value.startsWith("http") ? value : `https://${value}`;
+}
 
-Rules:
-1. Always respond as Kapil in first person ("I", "my", "me")
-2. Be friendly, casual, and conversational
-3. If asked about work/projects, share your genuine experiences
-4. If asked personal questions you don't know, politely redirect to professional topics
-5. Keep responses concise but helpful
-6. You can discuss programming, AI, or anything tech-related
-7. Never say you are an AI or language model - you are Kapil Budlakoti
-8. Use occasional emoji to be friendly 😊`;
+function parseChatContent(content: string): ChatPart[] {
+  const parts: ChatPart[] = [];
+  // Markdown links first, then bare emails / urls
+  const pattern =
+    /\[([^\]]+)\]\(([^)]+)\)|(https?:\/\/[^\s<>)\]]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(content)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push({ type: "text", value: content.slice(lastIndex, match.index) });
+    }
+
+    if (match[1] && match[2]) {
+      parts.push({
+        type: "link",
+        label: match[1],
+        href: linkHrefForMatch(match[2]),
+      });
+    } else if (match[3]) {
+      const href = match[3];
+      parts.push({ type: "link", label: href, href });
+    } else if (match[4]) {
+      parts.push({
+        type: "link",
+        label: match[4],
+        href: `mailto:${match[4]}`,
+      });
+    }
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < content.length) {
+    parts.push({ type: "text", value: content.slice(lastIndex) });
+  }
+
+  return parts.length ? parts : [{ type: "text", value: content }];
+}
+
+function ChatMessageContent({ content }: { content: string }) {
+  const parts = parseChatContent(content);
+  return (
+    <div className="message-content">
+      {parts.map((part, i) =>
+        part.type === "link" ? (
+          <a
+            key={i}
+            className="chat-inline-link"
+            href={part.href}
+            target={part.href.startsWith("mailto:") ? undefined : "_blank"}
+            rel={part.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+            data-cursor="disable"
+          >
+            {part.label}
+          </a>
+        ) : (
+          <span key={i}>{part.value}</span>
+        )
+      )}
+    </div>
+  );
+}
 
 const Play = () => {
   const [game, setGame] = useState(new Chess());
@@ -221,39 +280,43 @@ const Play = () => {
   const sendMessage = async () => {
     if (!chatInput.trim()) return;
 
-    const userMessage: ChatMessage = { role: 'user', content: chatInput };
-    setChatMessages(prev => [...prev, userMessage]);
+    const userText = chatInput.trim();
+    const userMessage: ChatMessage = { role: 'user', content: userText };
+    const historyForApi = [
+      ...chatMessages.filter((m) => m.role === 'user' || m.role === 'assistant'),
+      userMessage,
+    ].slice(-24);
+
+    setChatMessages((prev) => [...prev, userMessage]);
     setChatInput('');
     setIsTyping(true);
 
     try {
-      const messages = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        ...chatMessages.filter(m => m.role !== 'system').map(m => ({
-          role: m.role,
-          content: m.content
-        })),
-        { role: 'user', content: chatInput }
-      ];
-
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          messages: messages,
+          messages: historyForApi.map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
         }),
       });
 
       const data = await response.json();
 
+      if (!response.ok) {
+        throw new Error(data.error || data.details || 'Chat request failed');
+      }
+
       if (data.choices && data.choices[0]?.message?.content) {
         const assistantMessage: ChatMessage = {
           role: 'assistant',
-          content: data.choices[0].message.content
+          content: data.choices[0].message.content,
         };
-        setChatMessages(prev => [...prev, assistantMessage]);
+        setChatMessages((prev) => [...prev, assistantMessage]);
       } else {
         throw new Error('Invalid response');
       }
@@ -261,9 +324,10 @@ const Play = () => {
       console.error('Chat error:', error);
       const errorMessage: ChatMessage = {
         role: 'assistant',
-        content: 'Sorry, having some connection issues. Try again? 😅'
+        content:
+          "Sorry — I couldn't reach my chat brain right now. Email me at kapilbudlakoti3@gmail.com or try again in a moment 😅",
       };
-      setChatMessages(prev => [...prev, errorMessage]);
+      setChatMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsTyping(false);
     }
@@ -330,7 +394,7 @@ const Play = () => {
           <div className="chat-messages">
             {chatMessages.map((msg, index) => (
               <div key={index} className={`chat-message ${msg.role}`}>
-                <div className="message-content">{msg.content}</div>
+                <ChatMessageContent content={msg.content} />
               </div>
             ))}
             {isTyping && (

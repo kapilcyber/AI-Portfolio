@@ -677,6 +677,27 @@ body:has(.play-page) {
   border-bottom-left-radius: 4px;
 }
 
+.chat-inline-link {
+  color: var(--accentSoft, #e0d4ff);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.chat-message.user .chat-inline-link {
+  color: #1a1224;
+}
+
+.chat-inline-link:hover {
+  color: #fff;
+}
+
+.chat-message.user .chat-inline-link:hover {
+  color: #0b080c;
+  opacity: 0.85;
+}
+
 .message-content.typing {
   display: flex;
   gap: 4px;

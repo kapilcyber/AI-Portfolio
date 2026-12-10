@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./styles/Loading.css";
 import { useLoading } from "../context/LoadingProvider";
 
@@ -9,30 +9,32 @@ const Loading = ({ percent }: { percent: number }) => {
   const [loaded, setLoaded] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [clicked, setClicked] = useState(false);
+  const transitionStarted = useRef(false);
 
+  // Auto-advance: Loading 100% → Welcome → expand into site
   useEffect(() => {
-    if (percent < 100 || loaded) return;
-    let t2: ReturnType<typeof setTimeout> | undefined;
-    const t1 = setTimeout(() => {
+    if (percent < 100 || transitionStarted.current) return;
+    transitionStarted.current = true;
+
+    window.setTimeout(() => {
       setLoaded(true);
-      t2 = setTimeout(() => setIsLoaded(true), 400);
-    }, 250);
-    return () => {
-      clearTimeout(t1);
-      if (t2) clearTimeout(t2);
-    };
-  }, [percent, loaded]);
+      window.setTimeout(() => {
+        setIsLoaded(true);
+      }, 700);
+    }, 400);
+  }, [percent]);
 
   useEffect(() => {
     if (!isLoaded) return;
+
     import("./utils/initialFX").then((module) => {
       setClicked(true);
-      setTimeout(() => {
+      window.setTimeout(() => {
         if (module.initialFX) {
           module.initialFX();
         }
         setIsLoading(false);
-      }, 500);
+      }, 800);
     });
   }, [isLoaded, setIsLoading]);
 
@@ -98,7 +100,6 @@ export default Loading;
 export const setProgress = (setLoading: (value: number) => void) => {
   let percent: number = 0;
 
-  // Fast fake progress while the 3D model loads — no multi-second stalls
   let interval = setInterval(() => {
     if (percent < 88) {
       percent = Math.min(88, percent + 4 + Math.round(Math.random() * 6));

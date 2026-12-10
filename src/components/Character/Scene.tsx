@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import setCharacter from "./utils/character";
 import setLighting from "./utils/lighting";
@@ -16,164 +16,190 @@ import { setProgress } from "../Loading";
 const Scene = () => {
   const canvasDiv = useRef<HTMLDivElement | null>(null);
   const hoverDivRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef(new THREE.Scene());
   const { setLoading } = useLoading();
 
-  const [character, setChar] = useState<THREE.Object3D | null>(null);
   useEffect(() => {
-    if (canvasDiv.current) {
-      let rect = canvasDiv.current.getBoundingClientRect();
-      let container = { width: rect.width, height: rect.height };
-      const aspect = container.width / container.height;
-      const scene = sceneRef.current;
+    const mount = canvasDiv.current;
+    if (!mount) return;
 
-      const renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: false,
-        powerPreference: "high-performance",
-      });
-      renderer.setSize(container.width, container.height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1;
-      renderer.shadowMap.enabled = false;
-      canvasDiv.current.appendChild(renderer.domElement);
+    let cancelled = false;
+    let rafId = 0;
+    let isVisible = true;
+    let debounce: ReturnType<typeof setTimeout> | undefined;
+    let introTimer: ReturnType<typeof setTimeout> | undefined;
+    let loadedCharacter: THREE.Object3D | null = null;
 
-      const camera = new THREE.PerspectiveCamera(14.5, aspect, 0.1, 1000);
-      camera.position.z = 10;
-      camera.position.set(0, 13.1, 24.7);
-      camera.zoom = 1.1;
-      camera.updateProjectionMatrix();
+    // Fresh scene per mount — avoids Strict Mode double-character bug
+    const scene = new THREE.Scene();
+    const rect = mount.getBoundingClientRect();
+    const aspect = rect.width / rect.height;
 
-      let headBone: THREE.Object3D | null = null;
-      let screenLight: any | null = null;
-      let mixer: THREE.AnimationMixer;
+    // Clear any leftover canvases from a previous Strict Mode mount
+    mount.querySelectorAll("canvas").forEach((c) => c.remove());
 
-      const clock = new THREE.Clock();
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: false,
+      powerPreference: "high-performance",
+    });
+    renderer.setSize(rect.width, rect.height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1;
+    renderer.shadowMap.enabled = false;
+    mount.appendChild(renderer.domElement);
 
-      const light = setLighting(scene);
-      let progress = setProgress((value) => setLoading(value));
-      const { loadCharacter } = setCharacter(renderer, scene, camera);
+    const camera = new THREE.PerspectiveCamera(14.5, aspect, 0.1, 1000);
+    camera.position.set(0, 13.1, 24.7);
+    camera.zoom = 1.1;
+    camera.updateProjectionMatrix();
 
-      loadCharacter().then((gltf) => {
-        if (gltf) {
-          const animations = setAnimations(gltf);
-          hoverDivRef.current && animations.hover(gltf, hoverDivRef.current);
-          mixer = animations.mixer;
-          let character = gltf.scene;
-          setChar(character);
-          scene.add(character);
-          headBone = character.getObjectByName("spine006") || null;
-          screenLight = character.getObjectByName("screenlight") || null;
-          progress.loaded().then(() => {
-            setTimeout(() => {
-              light.turnOnLights();
-              animations.startIntro();
-            }, 600);
-          });
-          window.addEventListener("resize", () =>
-            handleResize(renderer, camera, canvasDiv, character)
-          );
-        }
-      });
+    let headBone: THREE.Object3D | null = null;
+    let screenLight: THREE.Object3D | null = null;
+    let mixer: THREE.AnimationMixer | undefined;
 
-      let mouse = { x: 0, y: 0 },
-        interpolation = { x: 0.1, y: 0.2 };
+    const clock = new THREE.Clock();
+    const light = setLighting(scene);
+    const progress = setProgress((value) => setLoading(value));
+    const { loadCharacter } = setCharacter(renderer, scene, camera);
 
-      const onMouseMove = (event: MouseEvent) => {
-        handleMouseMove(event, (x, y) => (mouse = { x, y }));
-      };
-      let debounce: number | undefined;
-      const onTouchStart = (event: TouchEvent) => {
-        const element = event.target as HTMLElement;
-        debounce = setTimeout(() => {
-          element?.addEventListener("touchmove", (e: TouchEvent) =>
-            handleTouchMove(e, (x, y) => (mouse = { x, y }))
-          );
-        }, 200);
-      };
-
-      const onTouchEnd = () => {
-        handleTouchEnd((x, y, interpolationX, interpolationY) => {
-          mouse = { x, y };
-          interpolation = { x: interpolationX, y: interpolationY };
-        });
-      };
-
-      document.addEventListener("mousemove", (event) => {
-        onMouseMove(event);
-      });
-      const landingDiv = document.getElementById("landingDiv");
-      if (landingDiv) {
-        landingDiv.addEventListener("touchstart", onTouchStart);
-        landingDiv.addEventListener("touchend", onTouchEnd);
+    const onResize = () => {
+      if (loadedCharacter) {
+        handleResize(renderer, camera, canvasDiv, loadedCharacter);
       }
-      let rafId = 0;
-      let isVisible = true;
+    };
 
-      function animate() {
-        if (!isVisible) {
-          rafId = 0;
+    loadCharacter()
+      .then((gltf) => {
+        if (cancelled || !gltf) {
           return;
         }
-        rafId = requestAnimationFrame(animate);
-        if (headBone) {
-          handleHeadRotation(
-            headBone,
-            mouse.x,
-            mouse.y,
-            interpolation.x,
-            interpolation.y,
-            THREE.MathUtils.lerp
-          );
-          light.setPointLight(screenLight);
-        }
-        const delta = clock.getDelta();
-        if (mixer) {
-          mixer.update(delta);
-        }
-        renderer.render(scene, camera);
-      }
 
-      const visibilityObserver = new IntersectionObserver(
-        ([entry]) => {
-          isVisible = entry.isIntersecting;
-          if (isVisible && !rafId) animate();
-        },
-        { threshold: 0.05 }
-      );
-      if (canvasDiv.current) visibilityObserver.observe(canvasDiv.current);
-      animate();
-      return () => {
-        cancelAnimationFrame(rafId);
-        visibilityObserver.disconnect();
-        clearTimeout(debounce);
-        scene.clear();
-        renderer.dispose();
-        window.removeEventListener("resize", () =>
-          handleResize(renderer, camera, canvasDiv, character!)
+        // Ensure only one character in the scene
+        if (loadedCharacter) {
+          scene.remove(loadedCharacter);
+        }
+
+        const animations = setAnimations(gltf);
+        if (hoverDivRef.current) {
+          animations.hover(gltf, hoverDivRef.current);
+        }
+        mixer = animations.mixer;
+        loadedCharacter = gltf.scene;
+        scene.add(loadedCharacter);
+        headBone = loadedCharacter.getObjectByName("spine006") || null;
+        screenLight = loadedCharacter.getObjectByName("screenlight") || null;
+
+        progress.loaded().then(() => {
+          if (cancelled) return;
+          introTimer = setTimeout(() => {
+            if (cancelled) return;
+            light.turnOnLights();
+            animations.startIntro();
+          }, 600);
+        });
+
+        window.addEventListener("resize", onResize);
+      })
+      .catch((err) => {
+        if (!cancelled) console.error(err);
+      });
+
+    let mouse = { x: 0, y: 0 };
+    let interpolation = { x: 0.1, y: 0.2 };
+
+    const onMouseMove = (event: MouseEvent) => {
+      handleMouseMove(event, (x, y) => (mouse = { x, y }));
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      const element = event.target as HTMLElement;
+      debounce = setTimeout(() => {
+        element?.addEventListener("touchmove", (e: TouchEvent) =>
+          handleTouchMove(e, (x, y) => (mouse = { x, y }))
         );
-        if (canvasDiv.current) {
-          canvasDiv.current.removeChild(renderer.domElement);
-        }
-        if (landingDiv) {
-          document.removeEventListener("mousemove", onMouseMove);
-          landingDiv.removeEventListener("touchstart", onTouchStart);
-          landingDiv.removeEventListener("touchend", onTouchEnd);
-        }
-      };
+      }, 200);
+    };
+
+    const onTouchEnd = () => {
+      handleTouchEnd((x, y, interpolationX, interpolationY) => {
+        mouse = { x, y };
+        interpolation = { x: interpolationX, y: interpolationY };
+      });
+    };
+
+    document.addEventListener("mousemove", onMouseMove);
+    const landingDiv = document.getElementById("landingDiv");
+    if (landingDiv) {
+      landingDiv.addEventListener("touchstart", onTouchStart);
+      landingDiv.addEventListener("touchend", onTouchEnd);
     }
-  }, []);
+
+    function animate() {
+      if (!isVisible || cancelled) {
+        rafId = 0;
+        return;
+      }
+      rafId = requestAnimationFrame(animate);
+      if (headBone) {
+        handleHeadRotation(
+          headBone,
+          mouse.x,
+          mouse.y,
+          interpolation.x,
+          interpolation.y,
+          THREE.MathUtils.lerp
+        );
+        light.setPointLight(screenLight);
+      }
+      const delta = clock.getDelta();
+      if (mixer) {
+        mixer.update(delta);
+      }
+      renderer.render(scene, camera);
+    }
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !rafId && !cancelled) animate();
+      },
+      { threshold: 0.05 }
+    );
+    visibilityObserver.observe(mount);
+    animate();
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      visibilityObserver.disconnect();
+      clearTimeout(debounce);
+      if (introTimer) clearTimeout(introTimer);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("mousemove", onMouseMove);
+      if (landingDiv) {
+        landingDiv.removeEventListener("touchstart", onTouchStart);
+        landingDiv.removeEventListener("touchend", onTouchEnd);
+      }
+      if (loadedCharacter) {
+        scene.remove(loadedCharacter);
+      }
+      scene.clear();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === mount) {
+        mount.removeChild(renderer.domElement);
+      }
+      mount.querySelectorAll("canvas").forEach((c) => c.remove());
+    };
+  }, [setLoading]);
 
   return (
-    <>
-      <div className="character-container">
-        <div className="character-model" ref={canvasDiv}>
-          <div className="character-rim"></div>
-          <div className="character-hover" ref={hoverDivRef}></div>
-        </div>
+    <div className="character-container">
+      <div className="character-model" ref={canvasDiv}>
+        <div className="character-rim"></div>
+        <div className="character-hover" ref={hoverDivRef}></div>
       </div>
-    </>
+    </div>
   );
 };
 

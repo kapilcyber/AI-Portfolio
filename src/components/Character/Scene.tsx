@@ -37,13 +37,17 @@ const Scene = () => {
     // Clear any leftover canvases from a previous Strict Mode mount
     mount.querySelectorAll("canvas").forEach((c) => c.remove());
 
+    const isMobile = window.innerWidth <= 768;
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
       antialias: false,
-      powerPreference: "high-performance",
+      powerPreference: isMobile ? "low-power" : "high-performance",
     });
     renderer.setSize(rect.width, rect.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    // Lighter pixel ratio on phones to reduce lag/heat
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, isMobile ? 1.0 : 1.5)
+    );
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = false;

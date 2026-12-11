@@ -1,6 +1,6 @@
-/* Mobile Photo - hidden by default, shown only on mobile */
+/* Legacy mobile photo — kept hidden; 3D character shows on all devices */
 .mobile-photo {
-  display: none;
+  display: none !important;
 }
 
 .landing-section::before {
@@ -76,10 +76,38 @@
   z-index: 0;
 }
 
-/* Remove mobile photo and ensure 3D character is always hidden on mobile */
+/* Mobile: show 3D character instead of static photo */
 @media only screen and (max-width: 768px) {
+  .character-container {
+    pointer-events: none;
+  }
+
   .character-model {
-    display: none !important;
+    display: block !important;
+    position: fixed !important;
+    left: 50% !important;
+    bottom: 0 !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    height: 72vh !important;
+    max-height: none !important;
+    z-index: 2 !important;
+    pointer-events: none;
+  }
+
+  .character-model::after {
+    height: 140px;
+    bottom: 0;
+  }
+
+  .character-rim {
+    width: 240px;
+    height: 240px;
+  }
+
+  .character-hover {
+    width: 160px;
+    height: 160px;
   }
 
   .landing-section,
@@ -92,6 +120,7 @@
     flex-direction: column;
     padding: 0 15px;
     padding-bottom: 40px;
+    position: relative;
   }
 
   /* Fix spacing between name and subtitle */
@@ -196,28 +225,14 @@
     display: none;
   }
 
-  /* Show mobile photo */
   .mobile-photo {
-    display: block;
-    position: relative !important;
-    width: 100%;
-    max-width: 380px;
-    margin: 0 auto;
-    z-index: 1;
-    order: 2;
-    /* Second: Photo */
-    /* Add fade mask to bottom */
-    -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
-    pointer-events: none;
-    transform: none !important;
+    display: none !important;
   }
 
-  .mobile-photo img {
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 0 40px rgba(199, 169, 255, 0.28));
+  .landing-info {
+    order: 3;
+    z-index: 10;
+    margin-top: auto;
   }
 }
 

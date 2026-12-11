@@ -38,25 +38,47 @@ body {
   overflow: hidden;
 }
 
-/* Allow scrolling on mobile */
+/* Allow scrolling on mobile — keep effects light */
 @media only screen and (max-width: 768px) {
+  html,
   body {
-    overflow: auto !important;
-    height: auto !important;
-    min-height: 100vh !important;
-    touch-action: manipulation;
-  }
-
-  html {
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    touch-action: manipulation;
+    height: auto !important;
+    min-height: 100%;
+    touch-action: pan-y;
+    overscroll-behavior-y: contain;
   }
 
-  /* Ensure no fixed elements block scrolling */
+  body {
+    position: static !important;
+  }
+
   .container-main {
     position: static !important;
     height: auto !important;
+    overflow: visible !important;
+  }
+
+  .main-body,
+  .main-body.main-active {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+
+  /* Kill heavy desktop FX that tank phones */
+  .landing-circle1,
+  .landing-circle2,
+  .nav-fade,
+  .stars-layer,
+  .cursor-main,
+  .cursor-trail {
+    display: none !important;
+  }
+
+  .header,
+  .icons-section {
+    opacity: 1 !important;
   }
 }
 

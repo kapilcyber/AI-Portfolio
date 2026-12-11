@@ -16,8 +16,11 @@ interface LoadingType {
 export const LoadingContext = createContext<LoadingType | null>(null);
 
 export const LoadingProvider = ({ children }: PropsWithChildren) => {
-  // Loading screen runs on mobile too now that 3D character is enabled
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => {
+    // Skip loading on mobile
+    if (window.innerWidth <= 768) return false;
+    return true;
+  });
   const [loading, setLoading] = useState(0);
 
   const value = {
@@ -25,13 +28,21 @@ export const LoadingProvider = ({ children }: PropsWithChildren) => {
     setIsLoading,
     setLoading,
   };
-
-  useEffect(() => {}, [loading]);
+  useEffect(() => {
+    // Lightweight mobile boot — no loader / no heavy FX
+    if (window.innerWidth <= 768) {
+      import("../components/utils/initialFX").then((module) => {
+        module.initialFX?.();
+      });
+    }
+  }, []);
 
   return (
     <LoadingContext.Provider value={value as LoadingType}>
       {isLoading && <Loading percent={loading} />}
-      <main className="main-body">{children}</main>
+      <main className={`main-body ${!isLoading ? "main-active" : ""}`}>
+        {children}
+      </main>
     </LoadingContext.Provider>
   );
 };

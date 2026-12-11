@@ -15,6 +15,9 @@ const SocialIcons = () => {
   const [resumeView, setResumeView] = useState<"mini" | "large">("mini");
 
   useEffect(() => {
+    // Skip perpetual RAF hover tracking on phones
+    if (window.innerWidth <= 768) return;
+
     const social = document.getElementById("social") as HTMLElement;
     if (!social) return;
 

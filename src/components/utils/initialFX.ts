@@ -2,12 +2,50 @@ import { TextSplitter } from "../../utils/textSplitter";
 import gsap from "gsap";
 import { lenis } from "../Navbar";
 
+function isMobileViewport() {
+  return window.innerWidth <= 768;
+}
+
+/** Lightweight boot for phones — no text splitting / Lenis / blur animations */
+function initialFXMobile() {
+  document.body.style.overflowY = "auto";
+  document.body.style.overflowX = "hidden";
+  document.documentElement.style.overflowY = "auto";
+
+  const main = document.getElementsByTagName("main")[0];
+  if (main) {
+    main.classList.add("main-active");
+    main.style.opacity = "1";
+  }
+
+  // Ensure mobile intro is visible without GSAP char splits
+  gsap.set(
+    [
+      ".landing-mobile-intro",
+      ".mobile-intro-badge",
+      ".mobile-intro-hello",
+      ".mobile-intro-name",
+      ".mobile-intro-title",
+      ".mobile-intro-desc",
+      ".mobile-intro-tags",
+      ".mobile-intro-actions",
+      ".header",
+    ],
+    { clearProps: "all" }
+  );
+}
+
 export function initialFX() {
+  if (isMobileViewport()) {
+    initialFXMobile();
+    return;
+  }
+
   document.body.style.overflowY = "auto";
   if (lenis) {
     lenis.start();
   }
-  document.getElementsByTagName("main")[0].classList.add("main-active");
+  document.getElementsByTagName("main")[0]?.classList.add("main-active");
   gsap.to("body", {
     backgroundColor: "#0b080c",
     duration: 0.5,
@@ -15,7 +53,9 @@ export function initialFX() {
   });
 
   const selectors = [".landing-info h3", ".landing-intro h2", ".landing-intro h1"];
-  const elements = selectors.flatMap(selector => Array.from(document.querySelectorAll(selector)));
+  const elements = selectors.flatMap((selector) =>
+    Array.from(document.querySelectorAll(selector))
+  );
   var landingText = new TextSplitter(elements, {
     type: "chars,lines",
     linesClass: "split-line",

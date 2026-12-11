@@ -9,6 +9,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Contact = () => {
   useEffect(() => {
+    // Skip ScrollTrigger animations on mobile for smoother scroll
+    if (window.innerWidth <= 768) return;
+
     const contactTimeline = gsap.timeline({
       scrollTrigger: {
         trigger: ".contact-section",
@@ -18,7 +21,6 @@ const Contact = () => {
       },
     });
 
-    // Animate title from bottom
     contactTimeline.fromTo(
       ".contact-section h3",
       {
@@ -33,7 +35,6 @@ const Contact = () => {
       }
     );
 
-    // Animate contact boxes with stagger from bottom
     contactTimeline.fromTo(
       ".contact-box",
       {
@@ -50,7 +51,6 @@ const Contact = () => {
       "-=0.4"
     );
 
-    // Clean up
     return () => {
       contactTimeline.kill();
     };

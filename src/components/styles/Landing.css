@@ -3,6 +3,14 @@
   display: none;
 }
 
+/* Never show personal photo / leftover mobile hero images */
+.mobile-photo,
+.landing-section .mobile-photo,
+.landing-container img,
+.landing-section > img {
+  display: none !important;
+}
+
 .landing-section::before {
   content: "";
   position: absolute;
@@ -76,9 +84,11 @@
   z-index: 0;
 }
 
-/* Mobile: clean text intro, no photo / character */
-@media only screen and (max-width: 768px) {
-  .character-model {
+/* Phones + tablets: clean text intro only (no photo / character) */
+@media only screen and (max-width: 1024px) {
+  .character-model,
+  .mobile-photo,
+  .landing-section img:not(.keep-img) {
     display: none !important;
   }
 
